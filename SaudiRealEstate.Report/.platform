@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SaudiRealEstate"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3b9d6f2e-8a41-4c7d-b5e0-1f2a9c8d7e64"
+  }
+}

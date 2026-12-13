@@ -1,0 +1,11 @@
+{
+  "raw_rows": 1444719,
+  "clean_rows": 1354840,
+  "region_spellings": 16,
+  "regions": 13,
+  "cities": 173,
+  "districts": 11598,
+  "first": "2020-01-01",
+  "last": "2026-03-31",
+  "size_mb": 17.2
+}

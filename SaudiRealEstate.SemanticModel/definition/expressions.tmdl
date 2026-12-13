@@ -1,0 +1,6 @@
+/// Folder that contains sales.parquet and the CSV files. Change it in Power BI: Transform data > Edit parameters.
+expression DataFolder = "C:\Saudi-Real-Estate-PowerBI\data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: bef21d36-f2e7-5913-bd37-5c3eb5280034
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,79 @@
+/// Calendar, 1 Jan 2020 to 31 Mar 2026.
+table 'Date'
+	lineageTag: a1048d8c-3057-5442-9758-aaddf955d3c3
+	dataCategory: Time
+
+	column 'Date'
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 6ba79223-6d63-5580-94ea-62f5ce9f16df
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: de8521bb-b682-5e17-b321-201e09a960e5
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84dcf9ba-ba41-5462-b8e3-462f1d3aeb9d
+		summarizeBy: none
+		sourceColumn: QuarterKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: a29deb7b-da24-5c37-a4e8-c7edd7b14e74
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Label'
+		dataType: string
+		lineageTag: f38e27d6-fb2d-5ed5-bda0-2fb950a1c9bd
+		summarizeBy: none
+		sourceColumn: Year Label
+		sortByColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Full Year'
+		dataType: boolean
+		lineageTag: 3eb9fa90-624f-550c-9cf4-dc34503855b1
+		summarizeBy: none
+		sourceColumn: Is Full Year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Date' = m
+		mode: import
+		source =
+				let
+				    Dates = List.Dates(#date(2020, 1, 1), Duration.Days(#date(2026, 3, 31) - #date(2020, 1, 1)) + 1, #duration(1, 0, 0, 0)),
+				    Source = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQKey = Table.AddColumn(AddYear, "QuarterKey", each Date.Year([Date]) * 10 + Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQ = Table.AddColumn(AddQKey, "Quarter", each Text.From(Date.Year([Date])) & " Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddYL = Table.AddColumn(AddQ, "Year Label", each Text.From([Year]), type text),
+				    // 2026 only has Q1, so it is left out of year-on-year comparisons
+				    AddFull = Table.AddColumn(AddYL, "Is Full Year", each [Year] <= 2025, type logical)
+				in
+				    AddFull
+
+	annotation PBI_ResultType = Table

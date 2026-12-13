@@ -1,0 +1,274 @@
+/// Central home for all DAX measures, grouped in display folders.
+table _Measures
+	lineageTag: b97a1681-a23a-5579-8995-c38b51622438
+
+	/// Number of cleaned sale deals.
+	measure Deals = COUNTROWS ( Sales )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 13234a7e-765e-5932-9165-52fcc85316a7
+
+	/// Total value of the deals in SAR.
+	measure 'Deal Value' = SUM ( Sales[Price] )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 27684ee0-3d8c-5149-a836-16353a7a8252
+
+	/// Total value of the deals in billions of SAR.
+	measure 'Deal Value (bn)' = DIVIDE ( [Deal Value], 1e9 )
+		formatString: #,0.0
+		displayFolder: 1. Market
+		lineageTag: 4f23108d-1910-5811-b1a6-8f3b4f70838f
+
+	/// Quarters in the selection that have deals (2025 Q2 is missing from the source).
+	measure 'Quarters with Data' = COUNTROWS ( FILTER ( VALUES ( 'Date'[QuarterKey] ), [Deals] > 0 ) )
+		formatString: 0
+		displayFolder: 1. Market
+		lineageTag: 8d212c52-fea7-530b-b1b0-21381410d725
+
+	/// Average deals per quarter with data, so a missing quarter does not look like a slump.
+	measure 'Deals per Quarter' = DIVIDE ( [Deals], [Quarters with Data] )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: ade40530-0f61-597a-9ab6-0f5f2ecb1cd7
+
+	/// Highest yearly average of deals per quarter in the selection.
+	measure 'Deals per Quarter (Peak Year)' = MAXX ( VALUES ( 'Date'[Year] ), [Deals per Quarter] )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 655b1053-cb6d-5ba2-a823-eb0070f44f52
+
+	/// Deals per quarter in the latest full year of the selection.
+	measure 'Deals per Quarter (Latest Full Year)' =
+			VAR _y = CALCULATE ( MAX ( 'Date'[Year] ), 'Date'[Is Full Year] )
+			RETURN CALCULATE ( [Deals per Quarter], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = _y )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 763d7972-fd43-5ea2-b786-d3f08ea628cc
+
+	/// Deals per quarter in the latest full year against the peak year.
+	measure 'Deals Change vs Peak %' = DIVIDE ( [Deals per Quarter (Latest Full Year)], [Deals per Quarter (Peak Year)] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 1. Market
+		lineageTag: b891e5cd-2874-5417-9094-26aa3a4a35f2
+
+	/// Share of all deals in the Kingdom.
+	measure 'Share of Kingdom Deals %' = DIVIDE ( [Deals], CALCULATE ( [Deals], REMOVEFILTERS ( Regions ) ) )
+		formatString: 0.0%
+		displayFolder: 1. Market
+		lineageTag: def8396f-38d2-5653-8d2c-b97e7d1d7fbb
+
+	/// Share of the Kingdom's total deal value.
+	measure 'Share of Kingdom Value %' = DIVIDE ( [Deal Value], CALCULATE ( [Deal Value], REMOVEFILTERS ( Regions ) ) )
+		formatString: 0.0%
+		displayFolder: 1. Market
+		lineageTag: c2eafc38-02ff-57da-9c27-d3402facef4a
+
+	/// Median price per square metre of residential deals (SAR).
+	measure 'Median Price per m²' = CALCULATE ( MEDIAN ( Sales[PricePerM2] ), KEEPFILTERS ( Sales[Class] = "Residential" ) )
+		formatString: #,0
+		displayFolder: 2. Prices
+		lineageTag: 18471dbe-54dc-52aa-a593-38a5e2f7d322
+
+	/// Median price of a residential deal (SAR).
+	measure 'Median Deal Price' = CALCULATE ( MEDIAN ( Sales[Price] ), KEEPFILTERS ( Sales[Class] = "Residential" ) )
+		formatString: #,0
+		displayFolder: 2. Prices
+		lineageTag: d36e545d-1390-567b-a9ee-79129cd8e7f4
+
+	/// Median residential price per m² in the first selected year.
+	measure 'Price per m² (Start Year)' =
+			VAR _y = MIN ( 'Date'[Year] )
+			RETURN CALCULATE ( [Median Price per m²], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = _y )
+		formatString: #,0
+		displayFolder: 2. Prices
+		lineageTag: 44ad4060-aa91-5391-8363-6251937e54a7
+
+	/// Median residential price per m² in the latest full year selected.
+	measure 'Price per m² (Latest Full Year)' =
+			VAR _y = CALCULATE ( MAX ( 'Date'[Year] ), 'Date'[Is Full Year] )
+			RETURN CALCULATE ( [Median Price per m²], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = _y )
+		formatString: #,0
+		displayFolder: 2. Prices
+		lineageTag: c0dbbc46-74a7-5042-8e66-8349152d7719
+
+	/// Change in median residential price per m², first year to latest full year.
+	measure 'Price per m² Growth %' = DIVIDE ( [Price per m² (Latest Full Year)], [Price per m² (Start Year)] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 2. Prices
+		lineageTag: f095d105-89a4-5097-ae9e-ca98bc544ba5
+
+	/// How many times the price per m² multiplied, first year to latest full year.
+	measure 'Price Multiple' = DIVIDE ( [Price per m² (Latest Full Year)], [Price per m² (Start Year)] )
+		formatString: 0.0
+		displayFolder: 2. Prices
+		lineageTag: 4d62cf38-2a3c-574d-9b0d-a0db26b246bf
+
+	/// Median monthly disposable income of Saudi households, 2023 (GASTAT). Kingdom value 13,655 SAR when several regions are in view.
+	measure 'Household Income (Monthly)' = IF ( HASONEVALUE ( Regions[RegionKey] ), MAX ( Regions[IncomeSaudi] ), 13655 )
+		formatString: #,0
+		displayFolder: 3. Affordability
+		lineageTag: 1483688b-0ad5-5eb6-831c-534461dd5c41
+
+	/// Median residential deal price divided by a year of median Saudi household income (2023 income).
+	measure 'Years of Income' = DIVIDE ( [Median Deal Price], [Household Income (Monthly)] * 12 )
+		formatString: 0.0
+		displayFolder: 3. Affordability
+		lineageTag: 3182b6a1-b8c8-5c91-81a1-5e46b3aba2cc
+
+	/// Years of income in the first selected year.
+	measure 'Years of Income (Start Year)' =
+			VAR _y = MIN ( 'Date'[Year] )
+			RETURN CALCULATE ( [Years of Income], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = _y )
+		formatString: 0.0
+		displayFolder: 3. Affordability
+		lineageTag: bcb00194-f1fe-538f-b864-2733b49f5d98
+
+	/// Years of income in the latest full year selected.
+	measure 'Years of Income (Latest Full Year)' =
+			VAR _y = CALCULATE ( MAX ( 'Date'[Year] ), 'Date'[Is Full Year] )
+			RETURN CALCULATE ( [Years of Income], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = _y )
+		formatString: 0.0
+		displayFolder: 3. Affordability
+		lineageTag: ad1b4479-02c3-5147-94ad-9c134c878fad
+
+	/// Extra years of income needed, first year to latest full year.
+	measure 'Years of Income Change' = [Years of Income (Latest Full Year)] - [Years of Income (Start Year)]
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3. Affordability
+		lineageTag: 2ad209a9-ac1d-5dd6-9aea-b1fda0835780
+
+	/// Label of the latest quarter with deals.
+	measure 'Latest Quarter' =
+			VAR _q = MAXX ( FILTER ( VALUES ( 'Date'[QuarterKey] ), [Deals] > 0 ), 'Date'[QuarterKey] )
+			RETURN CALCULATE ( MAX ( 'Date'[Quarter] ), REMOVEFILTERS ( 'Date' ), 'Date'[QuarterKey] = _q )
+		displayFolder: 4. Quarters
+		lineageTag: ec3751e0-ed09-5504-a072-e28daaa517e2
+
+	/// Most deals in a single quarter of the selection.
+	measure 'Peak Quarter Deals' = MAXX ( VALUES ( 'Date'[QuarterKey] ), [Deals] )
+		formatString: #,0
+		displayFolder: 4. Quarters
+		lineageTag: fd9608b4-0b0c-54e1-8b75-99ff3650c309
+
+	/// Deals in the latest quarter with data.
+	measure 'Latest Quarter Deals' =
+			VAR _q = MAXX ( FILTER ( VALUES ( 'Date'[QuarterKey] ), [Deals] > 0 ), 'Date'[QuarterKey] )
+			RETURN CALCULATE ( [Deals], REMOVEFILTERS ( 'Date' ), 'Date'[QuarterKey] = _q )
+		formatString: #,0
+		displayFolder: 4. Quarters
+		lineageTag: 858ab4bc-c2f9-5bf7-92bf-6a2ceb0c9d22
+
+	/// Latest quarter's deals against the peak quarter.
+	measure 'Deals Change from Peak Quarter %' = DIVIDE ( [Latest Quarter Deals], [Peak Quarter Deals] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 4. Quarters
+		lineageTag: eb2db5b0-a089-530c-9ae5-d564425f1e8d
+
+	/// Highest quarterly median residential price per m².
+	measure 'Peak Quarter Price per m²' = MAXX ( VALUES ( 'Date'[QuarterKey] ), [Median Price per m²] )
+		formatString: #,0
+		displayFolder: 4. Quarters
+		lineageTag: ced494db-3bef-51b7-a05a-dddac94ccd69
+
+	/// Median residential price per m² in the latest quarter with data.
+	measure 'Latest Quarter Price per m²' =
+			VAR _q = MAXX ( FILTER ( VALUES ( 'Date'[QuarterKey] ), [Deals] > 0 ), 'Date'[QuarterKey] )
+			RETURN CALCULATE ( [Median Price per m²], REMOVEFILTERS ( 'Date' ), 'Date'[QuarterKey] = _q )
+		formatString: #,0
+		displayFolder: 4. Quarters
+		lineageTag: d74d22db-5ec4-5634-8e1b-ab3167f89020
+
+	/// Latest quarter's median price per m² against the peak quarter.
+	measure 'Price Change from Peak Quarter %' = DIVIDE ( [Latest Quarter Price per m²], [Peak Quarter Price per m²] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 4. Quarters
+		lineageTag: 93c27f79-7449-5b12-b18f-6cbeffa5cbb7
+
+	/// Share of the Kingdom's deals in the latest quarter with data.
+	measure 'Latest Quarter Share of Kingdom %' =
+			VAR _q = MAXX ( FILTER ( VALUES ( 'Date'[QuarterKey] ), [Deals] > 0 ), 'Date'[QuarterKey] )
+			RETURN CALCULATE ( [Share of Kingdom Deals %], REMOVEFILTERS ( 'Date' ), 'Date'[QuarterKey] = _q )
+		formatString: 0.0%
+		displayFolder: 4. Quarters
+		lineageTag: 05db818f-0e7d-55b2-a84b-96dcf7ae00ea
+
+	/// Rows in the 25 published quarterly files.
+	measure 'Raw Rows' = CALCULATE ( MAX ( CleaningLog[RowsBefore] ), CleaningLog[Step] = 0 )
+		formatString: #,0
+		displayFolder: 5. Data quality
+		lineageTag: ae8142cb-7c0a-5c1f-acf6-b37ca2bf6829
+
+	/// Rows removed by the cleaning steps (blank for steps that removed nothing).
+	measure 'Rows Removed' =
+			VAR _r = SUM ( CleaningLog[RowsRemoved] )
+			RETURN IF ( _r > 0, _r )
+		formatString: #,0
+		displayFolder: 5. Data quality
+		lineageTag: 626905fe-2c54-59b6-a628-6962f0c1c1c6
+
+	/// Rows kept for analysis.
+	measure 'Clean Rows' = [Raw Rows] - CALCULATE ( [Rows Removed], REMOVEFILTERS ( CleaningLog ) )
+		formatString: #,0
+		displayFolder: 5. Data quality
+		lineageTag: aefff362-e5ad-50b9-a5a3-6d0295fba9e4
+
+	/// Share of raw rows removed.
+	measure 'Removed %' = DIVIDE ( CALCULATE ( [Rows Removed], REMOVEFILTERS ( CleaningLog ) ), [Raw Rows] )
+		formatString: 0.0%
+		displayFolder: 5. Data quality
+		lineageTag: 992d1de1-2e3d-580a-91b4-5a74e38ee8c2
+
+	/// Quarters with no usable deals in the open data.
+	measure 'Missing Quarters' = COUNTROWS ( FILTER ( QuarterCoverage, QuarterCoverage[Status] = "Missing" ) )
+		formatString: 0
+		displayFolder: 5. Data quality
+		lineageTag: 70620052-7f32-5c46-92d0-6eb53cafacf6
+
+	/// Rows in the quarterly file as published.
+	measure 'Rows Published' = SUM ( QuarterCoverage[RowsPublished] )
+		formatString: #,0
+		displayFolder: 5. Data quality
+		lineageTag: 18262f18-a31c-59c7-89f6-d6c80ed786cf
+
+	/// Rows kept for that quarter after cleaning.
+	measure 'Rows Used' = SUM ( QuarterCoverage[RowsUsed] )
+		formatString: #,0
+		displayFolder: 5. Data quality
+		lineageTag: b1f4b656-be8f-5181-a8a4-535efd0c6abd
+
+	/// Spellings of region names fixed (16 variants mapped to the 13 regions).
+	measure 'Region Spellings' = "16 → 13"
+		displayFolder: 5. Data quality
+		lineageTag: 659c7135-f982-5ddf-ab53-dc68018b65ee
+
+	/// Latitude of the regional capital (for the bubble map).
+	measure 'Map Latitude' = MAX ( Regions[Latitude] )
+		formatString: 0.00
+		displayFolder: 6. Map
+		lineageTag: bd8e7cdc-d8a7-5f51-82be-bdf4cdf83a11
+
+	/// Longitude of the regional capital (for the bubble map).
+	measure 'Map Longitude' = MAX ( Regions[Longitude] )
+		formatString: 0.00
+		displayFolder: 6. Map
+		lineageTag: 9b6b6d8b-2a58-5d3c-87a5-256c21b37216
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 458590ab-64bf-5f78-b9d9-5220db62c833
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,33 @@
+/// Property class as recorded by the Ministry of Justice.
+table Class
+	lineageTag: c7f7cd0d-401d-552a-9f03-b616f08f310a
+
+	column Class
+		dataType: string
+		isKey
+		lineageTag: 5e0105ca-4946-5ecd-ab1e-fa4d76ec917d
+		summarizeBy: none
+		sourceColumn: Class
+		sortByColumn: ClassOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column ClassOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54bc316c-9642-56d6-96c1-ccdb21b74eeb
+		summarizeBy: none
+		sourceColumn: ClassOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Class = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Class = text, ClassOrder = Int64.Type], {{"Residential", 0}, {"Commercial", 1}, {"Agricultural", 2}, {"Industrial", 3}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,71 @@
+/// Rows published per quarterly file versus rows kept after cleaning.
+table QuarterCoverage
+	lineageTag: 26ff3048-b29d-5548-9437-327b56870c9c
+
+	column Quarter
+		dataType: string
+		lineageTag: b9815a3d-3266-5273-b295-708b336e2f32
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e9dc89a-f3a2-58bb-a5af-1a8b768b5ae1
+		summarizeBy: none
+		sourceColumn: QuarterKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowsPublished
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3569ede5-003f-5bf7-8538-1e7f3dd36010
+		summarizeBy: sum
+		sourceColumn: RowsPublished
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowsUsed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 74e4de9c-7bff-5a38-b482-dbde8b95d53f
+		summarizeBy: sum
+		sourceColumn: RowsUsed
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 9cf27202-6072-5399-8d61-13bbd2dfd7fb
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QuarterCoverage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\quarter_coverage.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"Quarter", type text},
+				        {"QuarterKey", Int64.Type},
+				        {"RowsPublished", Int64.Type},
+				        {"RowsUsed", Int64.Type},
+				        {"Status", type text}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

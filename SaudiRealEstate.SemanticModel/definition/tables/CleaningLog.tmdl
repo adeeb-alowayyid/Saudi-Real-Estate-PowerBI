@@ -1,0 +1,98 @@
+/// Each cleaning step with the rows it removed (built by scripts/clean.py).
+table CleaningLog
+	lineageTag: 02b39c37-37f9-5df5-a017-ad8d6aa93e40
+
+	column Step
+		dataType: int64
+		formatString: 0
+		lineageTag: af3302d8-0d88-52ef-bbae-a6e4d7455f72
+		summarizeBy: none
+		sourceColumn: Step
+
+		annotation SummarizationSetBy = Automatic
+
+	column StepName
+		dataType: string
+		lineageTag: aeda43ff-42f0-5d17-af3a-5218ab2b87de
+		summarizeBy: none
+		sourceColumn: StepName
+		sortByColumn: Step
+
+		annotation SummarizationSetBy = Automatic
+
+	column StepNameAr
+		dataType: string
+		lineageTag: db1d15f9-6a5b-5990-ae4c-93c84728d29c
+		summarizeBy: none
+		sourceColumn: StepNameAr
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowsBefore
+		dataType: int64
+		formatString: #,0
+		lineageTag: fcdbc1bb-fc02-51c1-be1a-6555efbf5070
+		summarizeBy: none
+		sourceColumn: RowsBefore
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowsRemoved
+		dataType: int64
+		formatString: #,0
+		lineageTag: dc2956a2-6c3e-5b24-95b5-43a595c1b7de
+		summarizeBy: sum
+		sourceColumn: RowsRemoved
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowsAfter
+		dataType: int64
+		formatString: #,0
+		lineageTag: b9ddebe3-d931-5c78-ac5b-ad41c3a9a515
+		summarizeBy: none
+		sourceColumn: RowsAfter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reason
+		dataType: string
+		lineageTag: df3eb03f-8ea5-5c25-ba1d-96cbc7d9dcca
+		summarizeBy: none
+		sourceColumn: Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReasonAr
+		dataType: string
+		lineageTag: 94ac9d4e-7328-5370-bdb3-5d1d2a9d661e
+		summarizeBy: none
+		sourceColumn: ReasonAr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CleaningLog = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\cleaning_log.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"Step", Int64.Type},
+				        {"StepName", type text},
+				        {"StepNameAr", type text},
+				        {"RowsBefore", Int64.Type},
+				        {"RowsRemoved", Int64.Type},
+				        {"RowsAfter", Int64.Type},
+				        {"Reason", type text},
+				        {"ReasonAr", type text}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

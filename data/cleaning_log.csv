@@ -1,0 +1,9 @@
+Step,StepName,StepNameAr,RowsBefore,RowsRemoved,RowsAfter,Reason,ReasonAr
+0,Raw rows in 25 quarterly files,السجلات الخام في 25 ملفًا ربع سنوي,1444719,0,1444719,"As published by the Ministry of Justice, 2020 Q1 to 2026 Q1.",كما نشرتها وزارة العدل، من الربع الأول 2020 إلى الربع الأول 2026.
+1,Empty rows,صفوف فارغة,1444719,13,1444706,Blank lines at the end of files.,أسطر فارغة في نهاية الملفات.
+2,File labelled 2025 Q2 is a copy of 2024 Q2,ملف 2025 Q2 نسخة من 2024 Q2,1444706,47518,1397188,"Every deal in it is dated April-June 2024 and 94% repeat the 2024 Q2 file, so 2025 Q2 is missing from the open data.",كل صفقاته مؤرخة أبريل-يونيو 2024 و94% منها مكررة من ملف 2024 Q2، فالربع الثاني من 2025 غير متوفر في البيانات المفتوحة.
+3,Duplicate deal references,أرقام صفقات مكررة,1397188,0,1397188,"Checked: once the copied file is gone, no reference number appears twice.",تم التحقق: بعد حذف الملف المنسوخ لا يتكرر أي رقم مرجعي.
+4,Missing or zero area,مساحة صفرية أو مفقودة,1397188,1,1397187,Price per m² cannot be computed.,لا يمكن حساب سعر المتر.
+5,Unknown property class,تصنيف عقار غير معروف,1397187,1,1397186,Class recorded as 'other'.,التصنيف مسجل كـ'أخرى'.
+6,"Token prices (5,000 SAR or less)","أسعار رمزية (5,000 ريال أو أقل)",1397186,15277,1381909,"5,000 SAR is the lowest value the file allows; 15,000+ deals sit exactly on it, which points to gifts or nominal transfers, not market sales.","5,000 ريال هو أقل قيمة في الملف، وأكثر من 15 ألف صفقة عندها بالضبط، وهذا يدل على هبات أو نقل ملكية رمزي وليس بيعًا بسعر السوق."
+7,Extreme price per m²,أسعار متر متطرفة,1381909,27069,1354840,"Outside the 1st-99th percentile for the same region, class and year: typing errors such as a 31.8 billion SAR plot.",خارج نطاق 1%-99% لنفس المنطقة والتصنيف والسنة، وهي أخطاء إدخال مثل أرض بـ31.8 مليار ريال.

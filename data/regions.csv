@@ -1,0 +1,14 @@
+RegionKey,Region,RegionAr,Capital,Longitude,Latitude,IncomeSaudi,IncomeAll
+R01,Riyadh,الرياض,Riyadh,46.72,24.71,18581.0,8000.0
+R02,Makkah,مكة المكرمة,Makkah,39.83,21.42,12900.0,6547.0
+R03,Eastern,الشرقية,Dammam,50.1,26.43,14909.0,7341.0
+R04,Madinah,المدينة المنورة,Madinah,39.61,24.47,10493.0,6944.0
+R05,Asir,عسير,Abha,42.5,18.22,12332.0,7793.0
+R06,Qassim,القصيم,Buraydah,43.97,26.33,11532.0,7000.0
+R07,Jazan,جازان,Jazan,42.55,16.89,11785.0,8419.0
+R08,Tabuk,تبوك,Tabuk,36.57,28.38,11999.0,9121.0
+R09,Hail,حائل,Hail,41.69,27.52,11798.0,5948.0
+R10,Najran,نجران,Najran,44.13,17.49,9744.0,5332.0
+R11,Al Jouf,الجوف,Sakaka,40.21,29.97,11735.0,7395.0
+R12,Northern Borders,الحدود الشمالية,Arar,41.04,30.98,13700.0,9826.0
+R13,Al Baha,الباحة,Al Baha,41.47,20.01,11948.0,8504.0

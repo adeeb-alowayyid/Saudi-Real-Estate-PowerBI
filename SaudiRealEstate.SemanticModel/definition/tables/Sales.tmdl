@@ -1,0 +1,111 @@
+/// Cleaned Ministry of Justice sale deals, 2020 Q1 to 2026 Q1 (fact). One row per deal.
+table Sales
+	lineageTag: eabd5828-5e94-5bee-9421-66627994ba10
+
+	column 'Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 8cb1c326-2bc4-5b24-a46a-6dabda7b94cf
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RegionKey
+		dataType: string
+		isHidden
+		lineageTag: af464201-3a1e-500c-986c-eff4e67195e3
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 67ffd7bc-7650-50a1-bc59-b0474d8ffe82
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column CityEn
+		dataType: string
+		lineageTag: 504cc46c-03e7-5359-8e17-4b578f6e630b
+		summarizeBy: none
+		sourceColumn: CityEn
+
+		annotation SummarizationSetBy = Automatic
+
+	column District
+		dataType: string
+		lineageTag: 33f958f7-6f60-53eb-91ef-81fec58b8044
+		summarizeBy: none
+		sourceColumn: District
+
+		annotation SummarizationSetBy = Automatic
+
+	column Class
+		dataType: string
+		isHidden
+		lineageTag: 87366fcf-5476-5319-b2e7-dcbada0b7939
+		summarizeBy: none
+		sourceColumn: Class
+
+		annotation SummarizationSetBy = Automatic
+
+	column Props
+		dataType: int64
+		formatString: #,0
+		lineageTag: c83f94f1-f5a0-5d75-b1f4-bd8a369d9b16
+		summarizeBy: none
+		sourceColumn: Props
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price
+		dataType: int64
+		formatString: #,0
+		lineageTag: c7fe6863-a8c6-5688-aec5-cff0df3cd32d
+		summarizeBy: none
+		sourceColumn: Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 8a49978f-f88c-53d1-b63c-75d46bfaf7b3
+		summarizeBy: none
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column PricePerM2
+		dataType: double
+		formatString: #,0
+		lineageTag: c471f101-b065-5bff-b1ac-a32e30716009
+		summarizeBy: none
+		sourceColumn: PricePerM2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\sales.parquet")),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"Date", type date}, {"RegionKey", type text}, {"City", type text}, {"CityEn", type text},
+				            {"District", type text}, {"Class", type text}, {"Props", Int64.Type}, {"Price", Int64.Type},
+				            {"Area", type number}, {"PricePerM2", type number}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

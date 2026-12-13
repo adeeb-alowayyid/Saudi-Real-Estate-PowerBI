@@ -1,0 +1,12 @@
+relationship ce4e74a4-a99c-539d-a8b1-c069138c8e35
+	fromColumn: Sales.'Date'
+	toColumn: 'Date'.'Date'
+
+relationship 01469069-9e5f-5e22-b5ff-86a48aefdd96
+	fromColumn: Sales.RegionKey
+	toColumn: Regions.RegionKey
+
+relationship 1b27f532-5a97-5e8e-93f7-64929437670f
+	fromColumn: Sales.Class
+	toColumn: Class.Class
+
