@@ -208,7 +208,7 @@ def render_page(pi, pg):
     ruler(c, 55)
     # title row
     sl = slicer_boxes(pg["slicers"])
-    right = (sl[0][0][0] - 16) if sl else X1
+    right = (sl[0][0][0] - 16) if sl else 984
     ew = text(c, pg["title"], X0, 84, 21, C["text"], bold=True)
     aw = ar(c, pg["title_ar"], right, 84, 14, C["amber"], "sb")
     gap("title", X0 + ew, right - aw, 16)
@@ -219,9 +219,11 @@ def render_page(pi, pg):
         mono_sb(c, k, x + 9, y + 13, 7.5, C["muted"], spacing=.4)
         ar(c, {"YEARS": "السنوات", "REGION": "المنطقة"}[k], x + w - 9, y + 13.5, 9.5, C["amber"])
     if not sl:
-        mono(c, "PIPELINE", 1000, 72, 7.5, C["muted"], spacing=.4)
-        mono_sb(c, "25 CSV FILES → clean.py → sales.parquet", X1, 90, 9.5, C["soft"], anchor="right")
-        mono(c, "every step logged in data/cleaning_log.csv", X1, 105, 8.5, C["muted"], anchor="right")
+        box(c, 1000, TITLE_Y, X1 - 1000, TITLE_H, C["line"], .8, .9, fill=C["bg2"], fa=.75); corners(c, 1000, TITLE_Y, X1 - 1000, TITLE_H, C["frame"], L=6, lw=1.3)
+        mono_sb(c, "PIPELINE", 1009, TITLE_Y + 13, 7.5, C["muted"], spacing=.4)
+        pw = mono_sb(c, "25 files → clean.py → parquet", 1009, TITLE_Y + 32, 9, C["soft"])
+        gap("pipeline", 1009 + pw, X1, 4)
+        mono(c, "each step in cleaning_log.csv", 1009, TITLE_Y + 48, 8, C["muted"])
     # KPIs and figures
     for bx, spec in zip(kpi_boxes(len(pg["kpis"])), pg["kpis"]): kpi(c, bx, spec)
     boxes = split(X0, CH_Y, X1 - X0, CH_H, [ch["w"] for ch in pg["charts"]])

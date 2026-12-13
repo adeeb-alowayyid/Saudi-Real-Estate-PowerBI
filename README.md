@@ -4,7 +4,7 @@ A Power BI report built on **1.44 million real property sales** published by the
 
 The report is saved in **PBIP** format (TMDL model + PBIR report), so every measure, table and visual is plain text and version-controlled.
 
-![Overview](docs/screenshots/01-overview.png)
+![Overview](docs/screenshots/01-overview.jpg)
 
 ---
 
@@ -48,9 +48,9 @@ Because 2025 Q2 is missing, deal counts are compared **per quarter with data**, 
 
 | | |
 |---|---|
-| ![Overview](docs/screenshots/01-overview.png) | ![Prices](docs/screenshots/02-prices.png) |
-| ![Affordability](docs/screenshots/03-affordability.png) | ![Riyadh](docs/screenshots/04-riyadh.png) |
-| ![Data quality](docs/screenshots/05-data-quality.png) | |
+| ![Overview](docs/screenshots/01-overview.jpg) | ![Prices](docs/screenshots/02-prices.jpg) |
+| ![Affordability](docs/screenshots/03-affordability.jpg) | ![Riyadh](docs/screenshots/04-riyadh.jpg) |
+| ![Data quality](docs/screenshots/05-data-quality.jpg) | |
 
 ## Design: "Blueprint"
 

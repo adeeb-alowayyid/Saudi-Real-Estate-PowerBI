@@ -86,12 +86,12 @@ def chart_visual(spec, box):
         spec = dict(spec, colors={spec["cols"][0]: DEALS, spec["lines"][0]: PRICE})
         objs["lineStyles"] = [{"properties": {"strokeWidth": d(3), "showMarker": b(True)}}]
         objs["valueAxis"] = [{"properties": {"secShow": b(True), "secLabelColor": color(C["amber"]), "labelColor": color(C["cyan"])}}]
-        objs["legend"] = [{"properties": {"show": b(True), "position": s("TopLeft")}}]
+        objs["legend"] = [{"properties": {"show": b(True), "position": s("Top")}}]
     else:
         ys = spec["ys"]
         q = {"Category": P(col(*spec["cat"])), "Y": P(*[mea(m) for m in ys])}
-        objs["labels"] = [{"properties": {"show": b(True), "fontSize": d(8), "color": color(C["soft"])}}]
-        if len(ys) > 1: objs["legend"] = [{"properties": {"show": b(True), "position": s("TopLeft")}}]
+        objs["labels"] = [{"properties": {"show": b(t != "clusteredColumnChart" or len(ys) == 1), "fontSize": d(8), "color": color(C["soft"])}}]
+        if len(ys) > 1: objs["legend"] = [{"properties": {"show": b(True), "position": s("Top")}}]
     dp = dp_colors(spec, ys)
     if dp: objs["dataPoint"] = dp
     return t, inner(box), q, objs, sort_of(spec)
@@ -103,6 +103,16 @@ def page_filter(pname, f):
                    "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "r"}}, "Property": c}}],
                                                    "Values": [[{"Literal": {"Value": "'" + v + "'"}}]]}}}]},
         "howCreated": "User"}]}
+
+def visual_filter(vname, specs):
+    out = []
+    for t, c, vals, neg in specs:
+        cond = {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "v"}}, "Property": c}}],
+                       "Values": [[{"Literal": {"Value": v}}] for v in vals]}}
+        if neg: cond = {"Not": {"Expression": cond}}
+        out.append({"name": hid(vname, "vf", c), "field": col(t, c), "type": "Categorical",
+                    "filter": {"Version": 2, "From": [{"Name": "v", "Entity": t, "Type": 0}], "Where": [{"Condition": cond}]}})
+    return {"filters": out}
 
 def build():
     bg_dir = os.path.join(RP, "StaticResources", "RegisteredResources")
@@ -153,14 +163,16 @@ def build():
                     "items": [{"properties": {"fontColor": color(C["text"]), "background": color(C["bg2"]), "textSize": d(9)}}]}
             items.append(("slicer", (x + 6, y + 16, w - 12, h - 18), {"Values": P(col(t, c_))}, objs, None, None, "sync_" + key, True))
         for (x, y, w, h), (m, label, *_r) in zip(kpi_boxes(len(pg["kpis"])), pg["kpis"]):
-            objs = {"labels": [{"properties": {"fontSize": d(18), "color": color(C["text"]), "fontFamily": s("Segoe UI Semibold")}}],
+            objs = {"labels": [{"properties": {"fontSize": d(18), "color": color(C["text"]), "fontFamily": s("Segoe UI Semibold"), "labelDisplayUnits": d(1)}}],
                     "categoryLabels": [{"properties": {"show": b(False)}}]}
             items.append(("card", (x + 4, y + 21, w - 8, 37), {"Values": P((mea(m), label.title()))}, objs, None, None, None, True))
         for spec, bx in zip(pg["charts"], split(X0, CH_Y, X1 - X0, CH_H, [ch["w"] for ch in pg["charts"]])):
             t, ib, q, objs, srt = chart_visual(spec, bx)
-            items.append((t, ib, q, objs, srt, None, None, False))
-        for idx, (vtype, bx, q, objs, srt, vco, sync, hh) in enumerate(items):
+            items.append((t, ib, q, objs, srt, None, None, False, spec.get("vfilter")))
+        for idx, it in enumerate(items):
+            vtype, bx, q, objs, srt, vco, sync, hh = it[:8]
             name, obj = container(pname, idx, vtype, bx, q, objs, srt, vco, sync, hh)
+            if len(it) > 8 and it[8]: obj["filterConfig"] = visual_filter(name, it[8])
             write(f"{base}/visuals/{name}/visual.json", obj); nvis += 1
     write(f"{RP}/definition/pages/pages.json", {"$schema": f"{SCH}/pagesMetadata/1.0.0/schema.json", "pageOrder": names, "activePageName": names[0]})
     print(f"Report written: {len(PAGES)} pages, {nvis} visuals")
